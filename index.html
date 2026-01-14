@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Index Cloud HUD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Orbitron',sans-serif}
+:root{
+  --c1:#0066ff;
+  --c2:#00eaff;
+  --cText:#cce7ff;
+  --cGlow:rgba(0,200,255,.6);
+  --panel:rgba(0,0,0,.58);
+  --hud:rgba(10,15,30,.88);
+  --stroke:rgba(0,180,255,.35);
+}
+body{
+  background:radial-gradient(circle at top,#0a1a3a,#120018,#000);
+  color:var(--cText);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:16px;
+}
+.hud{
+  width:95%;
+  max-width:1200px;
+  background:var(--hud);
+  border:1px solid var(--stroke);
+  box-shadow:0 0 40px rgba(0,140,255,.6);
+  border-radius:18px;
+  padding:22px;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:18px;
+}
+header h1{
+  color:#6fd4ff;
+  text-shadow:0 0 12px #3aa0ff;
+  letter-spacing:.5px;
+}
+.actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+button{
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  border:none;
+  padding:10px 18px;
+  color:#000;
+  font-weight:800;
+  border-radius:12px;
+  cursor:pointer;
+  box-shadow:0 0 15px var(--cGlow);
+  transition:.18s transform, .18s filter, .18s opacity;
+}
+button:hover{transform:scale(1.03);filter:brightness(1.05)}
+button.secondary{
+  background:linear-gradient(135deg,#1b2a55,#0b7aa1);
+  color:#e8f6ff;
+}
+button.danger{
+  background:linear-gradient(135deg,#ff2a6d,#ff9f1c);
+  color:#100006;
+  box-shadow:0 0 15px rgba(255,70,120,.45);
+}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:20px;
+}
+.panel{
+  background:var(--panel);
+  border:1px solid rgba(0,160,255,.28);
+  border-radius:14px;
+  padding:16px;
+  position:relative;
+  overflow:hidden;
+}
+.panel:before{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius:16px;
+  background:linear-gradient(90deg,transparent,rgba(0,234,255,.08),transparent);
+  animation:sweep 6s linear infinite;
+  pointer-events:none;
+}
+@keyframes sweep{
+  0%{transform:translateX(-60%)}
+  100%{transform:translateX(60%)}
+}
+.panel > *{position:relative}
+.panel h2{
+  margin-bottom:10px;
+  color:#7be7ff;
+  text-shadow:0 0 10px rgba(0,180,255,.25);
+}
+label.small{
+  font-size:12px;
+  opacity:.85;
+  display:block;
+  margin:10px 0 6px;
+}
+input,textarea{
+  width:100%;
+  background:#020c1a;
+  border:1px solid #1b5fff;
+  color:#8fdcff;
+  padding:10px;
+  border-radius:10px;
+  margin-bottom:12px;
+  outline:none;
+}
+textarea{
+  min-height:240px;
+  resize:vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size:12px;
+  line-height:1.35;
+}
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.row > *{flex:1}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:12px;
+  border:1px solid rgba(0,200,255,.25);
+  background:rgba(0,150,255,.08);
+  font-size:12px;
+}
+.badge strong{color:#bff2ff}
+.preview{
+  background:#000;
+  border:1px solid #1b5fff;
+  height:340px;
+  border-radius:12px;
+  overflow:hidden;
+}
+iframe{width:100%;height:100%;border:none}
+.toolbar{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:8px 0 10px;
+}
+.toolbar input{margin:0; flex: 1; min-width: 180px}
+.list{
+  margin-top:6px;
+  border:1px solid rgba(0,160,255,.18);
+  border-radius:12px;
+  overflow:hidden;
+}
+.list-item{
+  padding:10px 10px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  background:rgba(0,0,0,.14);
+}
+.list-item:last-child{border-bottom:none}
+.list-item code{
+  color:#a9eaff;
+  font-size:12px;
+  word-break:break-all;
+}
+.item-actions{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.mini{
+  padding:8px 10px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:800;
+}
+.eye{opacity:.9; font-size:12px}
+footer{
+  margin-top:18px;
+  text-align:center;
+  font-size:12px;
+  opacity:.65;
+}
+.file-wrap{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+input[type="file"]{
+  padding:8px;
+  border-radius:10px;
+  background:#020c1a;
+}
+.notice{
+  margin-top:10px;
+  font-size:12px;
+  opacity:.78;
+  line-height:1.45;
+}
+.notice b{opacity:1}
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr}
+  header{align-items:flex-start}
+  header h1{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+<div class="hud">
+
+<header>
+  <h1>INDEX CLOUD HUD</h1>
+  <div class="actions">
+    <span class="badge" id="authStatus"><strong>Auth:</strong> no</span>
+    <span class="badge" id="fileStatus"><strong>Archivo:</strong> ninguno</span>
+    <span class="badge" id="editStatus"><strong>Modo:</strong> nuevo</span>
+    <button class="secondary" id="btnLogin" onclick="login()">LOGIN</button>
+    <button class="secondary" id="btnLogout" onclick="logout()" style="display:none">LOGOUT</button>
+  </div>
+</header>
+
+<div class="grid">
+
+  <div class="panel">
+    <h2>SUBIR / EDITAR INDEX</h2>
+
+    <label class="small">1) Subir tu archivo (index.html) — se carga automáticamente</label>
+    <div class="file-wrap">
+      <input id="fileInput" type="file" accept=".html,text/html">
+      <button class="mini secondary" onclick="loadFile(true)">RECARGAR</button>
+      <button class="mini secondary" onclick="clearEditor()">LIMPIAR</button>
+    </div>
+
+    <label class="small">2) URL personalizada (slug)</label>
+    <input id="slug" type="text" placeholder="URL personalizada (ej: bomberos-verf)">
+
+    <label class="small">3) Código HTML (opcional: puedes editar aquí)</label>
+    <textarea id="editor" placeholder="Pega aquí el HTML del index..."></textarea>
+
+    <div class="row">
+      <button onclick="preview()">VISTA PREVIA</button>
+      <button id="btnPublish" onclick="publish()">PUBLICAR / GUARDAR</button>
+      <button id="btnDelete" class="danger" onclick="deleteCurrent()" disabled>ELIMINAR</button>
+    </div>
+
+    <p class="notice">
+      <b>Producción:</b> PUBLICAR guarda en Cloudflare R2 + registra en Supabase. La URL pública queda en <code>https://index-api.appbaq-barranquilla-gov-co9191.workers.dev/p/slug</code>.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>VISTA PREVIA</h2>
+    <div class="preview">
+      <iframe id="frame" sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-same-origin allow-scripts"></iframe>
+    </div>
+
+    <h2 style="margin-top:15px">BUSCAR / MIS PÁGINAS</h2>
+    <div class="toolbar">
+      <input id="search" type="text" placeholder="Buscar por slug... (ej: bomberos)">
+      <button class="mini" onclick="renderList()">BUSCAR</button>
+      <button class="mini secondary" onclick="resetSearch()">VER TODO</button>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+
+</div>
+
+<footer>
+  HUD futurista · Buscar/Editar/Eliminar (Supabase+R2) · Visitas reales en <code>page_visits</code>
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== CONFIG =====
+const SUPABASE_URL = "https://eovqhniuntepiocyaosz.supabase.co";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVvdnFobml1bnRlcGlvY3lhb3N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgzNDc2MTAsImV4cCI6MjA4MzkyMzYxMH0.5iDFehlmy3ufR81uAAWshjkiRdX3lMkSvuyONC9katE";
+const WORKER = "https://index-api.appbaq-barranquilla-gov-co9191.workers.dev";
+
+// ===== STATE =====
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+let currentId = null;      // pages.id en Supabase
+let currentSlug = null;
+let user = null;
+let cachePages = [];       // [{id,slug,created_at,updated_at,visits}]
+
+// ===== UTILS =====
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function setBadge(id, label, value){
+  const el = document.getElementById(id);
+  el.innerHTML = "<strong>"+label+":</strong> " + escapeHtml(value);
+}
+function slugify(s){
+  return String(s||"")
+    .trim().toLowerCase()
+    .replace(/\s+/g,'-')
+    .replace(/[^a-z0-9\-_.]/g,'')
+    .replace(/-+/g,'-')
+    .replace(/^[-.]+|[-.]+$/g,'');
+}
+function mustLogin(){
+  if(!user){ alert("Debes iniciar sesión primero."); return true; }
+  return false;
+}
+async function safeJson(res){
+  const txt = await res.text();
+  try{ return JSON.parse(txt); }catch{ return { raw: txt }; }
+}
+
+// ===== FILE LOAD =====
+async function loadFile(fromButton=false){
+  const input = document.getElementById("fileInput");
+  const file = input.files && input.files[0];
+  if(!file){ if(fromButton) alert("Selecciona un archivo .html primero."); return; }
+
+  if(file.size > 50 * 1024 * 1024){
+    const ok = confirm("Este archivo pesa más de 50MB. ¿Seguro que quieres cargarlo en el editor?");
+    if(!ok) return;
+  }
+
+  try{
+    const text = await file.text();
+    document.getElementById("editor").value = text;
+    setBadge("fileStatus","Archivo", file.name + " (" + Math.round(file.size/1024) + " KB)");
+    preview();
+  }catch(e){
+    console.error(e);
+    alert("No se pudo leer el archivo. Intenta de nuevo.");
+  }
+}
+
+// ===== EDITOR =====
+function clearEditor(){
+  currentId = null;
+  currentSlug = null;
+  document.getElementById("slug").value = "";
+  document.getElementById("editor").value = "";
+  document.getElementById("frame").srcdoc = "";
+  setBadge("fileStatus","Archivo","ninguno");
+  setBadge("editStatus","Modo","nuevo");
+  document.getElementById("btnDelete").disabled = true;
+  const input = document.getElementById("fileInput");
+  if(input) input.value = "";
+}
+function preview(){
+  const html = document.getElementById("editor").value || "";
+  document.getElementById("frame").srcdoc = html;
+}
+
+// ===== AUTH =====
+async function refreshAuth(){
+  const { data } = await sb.auth.getUser();
+  user = data.user || null;
+
+  setBadge("authStatus","Auth", user ? ("sí · " + (user.email || "usuario")) : "no");
+  document.getElementById("btnLogin").style.display = user ? "none" : "inline-block";
+  document.getElementById("btnLogout").style.display = user ? "inline-block" : "none";
+
+  document.getElementById("btnPublish").disabled = !user;
+  document.getElementById("btnDelete").disabled = !user || !currentId;
+
+  if(user) await loadPagesFromSupabase();
+  else { cachePages = []; renderList(); }
+}
+async function login(){
+  const email = prompt("Email:");
+  if(!email) return;
+  const password = prompt("Password:");
+  if(!password) return;
+
+  const r = await sb.auth.signInWithPassword({ email, password });
+  if(r.error) return alert("Login error: " + r.error.message);
+  await refreshAuth();
+}
+async function logout(){
+  await sb.auth.signOut();
+  clearEditor();
+  await refreshAuth();
+}
+
+// ===== SUPABASE DATA =====
+async function loadPagesFromSupabase(){
+  // Intento 1: relación con conteo (si está disponible)
+  try{
+    const r1 = await sb
+      .from("pages")
+      .select("id,slug,created_at,updated_at,page_visits(count)")
+      .order("created_at", { ascending: false });
+
+    if(r1.error) throw r1.error;
+
+    cachePages = (r1.data || []).map(p => {
+      const visits = (p.page_visits && p.page_visits[0] && (p.page_visits[0].count ?? 0)) || 0;
+      return { id: p.id, slug: p.slug, created_at: p.created_at, updated_at: p.updated_at, visits };
+    });
+    renderList();
+    return;
+  }catch(e){
+    // fallback
+    const r2 = await sb
+      .from("pages")
+      .select("id,slug,created_at,updated_at")
+      .order("created_at", { ascending: false });
+
+    if(r2.error){
+      console.error(r2.error);
+      alert("Error leyendo páginas: " + r2.error.message);
+      cachePages = [];
+      renderList();
+      return;
+    }
+
+    cachePages = (r2.data || []).map(p => ({ ...p, visits: 0 }));
+
+    // calcular visitas para top 50 (rápido)
+    const top = cachePages.slice(0, 50);
+    await Promise.all(top.map(async p => {
+      const v = await sb.from("page_visits").select("id", { count: "exact", head: true }).eq("page_id", p.id);
+      p.visits = v.count || 0;
+    }));
+    renderList();
+  }
+}
+
+// ===== WORKER ACTIONS =====
+async function publish(){
+  if(mustLogin()) return;
+
+  let slug = slugify(document.getElementById("slug").value);
+  document.getElementById("slug").value = slug;
+
+  if(!slug){ alert("Pon una URL personalizada (slug). Ej: bomberos-verf"); return; }
+  const html = document.getElementById("editor").value || "";
+  if(!html.trim()){ alert("Sube un archivo HTML o pega el código antes de publicar."); return; }
+
+  const res = await fetch(WORKER + "/upload", {
+    method: "POST",
+    headers: { "Content-Type":"application/json" },
+    body: JSON.stringify({ slug, html, user_id: user.id })
+  });
+
+  if(!res.ok){
+    const j = await safeJson(res);
+    console.error(j);
+    return alert("Error publicando: " + (j.error || j.detail || res.status));
+  }
+
+  const j = await safeJson(res);
+  currentSlug = slug;
+  setBadge("editStatus","Modo","editando");
+  document.getElementById("btnDelete").disabled = false;
+
+  alert("Publicado: " + (j.public_url || (WORKER + "/p/" + slug)));
+  await loadPagesFromSupabase();
+}
+
+async function deleteCurrent(){
+  if(mustLogin()) return;
+
+  const slug = slugify(document.getElementById("slug").value);
+  if(!slug) return alert("Pon el slug a eliminar (o selecciona una página de la lista).");
+
+  const ok = confirm("¿Eliminar /" + slug + " ? Esto borra el HTML de R2 y el registro en Supabase.");
+  if(!ok) return;
+
+  const res = await fetch(WORKER + "/delete", {
+    method: "POST",
+    headers: { "Content-Type":"application/json" },
+    body: JSON.stringify({ slug })
+  });
+
+  if(!res.ok){
+    const j = await safeJson(res);
+    console.error(j);
+    return alert("Error eliminando: " + (j.error || j.detail || res.status));
+  }
+
+  alert("Eliminado: /" + slug);
+  clearEditor();
+  await loadPagesFromSupabase();
+}
+
+// ===== LIST / SEARCH / EDIT =====
+function resetSearch(){
+  document.getElementById("search").value = "";
+  renderList();
+}
+
+function renderList(){
+  const listEl = document.getElementById("list");
+  const q = (document.getElementById("search").value || "").trim().toLowerCase();
+
+  if(!user){
+    listEl.innerHTML = '<div class="list-item"><span style="opacity:.75">Inicia sesión para ver tus páginas.</span><span class="eye">—</span></div>';
+    return;
+  }
+
+  const pages = (cachePages || []).filter(p => !q || (p.slug || "").toLowerCase().includes(q));
+
+  if(pages.length === 0){
+    listEl.innerHTML = '<div class="list-item"><span style="opacity:.75">Sin resultados.</span><span class="eye">—</span></div>';
+    return;
+  }
+
+  listEl.innerHTML = pages.map(p => {
+    const isSel = (p.id === currentId) || (p.slug === currentSlug);
+    return `
+      <div class="list-item" style="${isSel ? "outline:1px solid rgba(0,234,255,.35); background:rgba(0,120,255,.10)" : ""}">
+        <code>/${escapeHtml(p.slug)}</code>
+        <div class="item-actions">
+          <span class="eye">👁 ${p.visits ?? 0}</span>
+          <button class="mini secondary" onclick="openPublic('${escapeHtml(p.slug)}')">ABRIR</button>
+          <button class="mini" onclick="editFromPublic('${escapeHtml(p.id)}','${escapeHtml(p.slug)}')">EDITAR</button>
+          <button class="mini danger" onclick="deleteBySlug('${escapeHtml(p.slug)}')">ELIMINAR</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openPublic(slug){
+  window.open(WORKER + "/p/" + encodeURIComponent(slug), "_blank");
+}
+
+async function editFromPublic(id, slug){
+  if(mustLogin()) return;
+  currentId = id;
+  currentSlug = slug;
+
+  document.getElementById("slug").value = slug;
+  setBadge("editStatus","Modo","editando");
+  document.getElementById("btnDelete").disabled = false;
+  setBadge("fileStatus","Archivo","— (cargado desde URL pública)");
+
+  const res = await fetch(WORKER + "/p/" + encodeURIComponent(slug), { method: "GET" });
+  if(!res.ok) return alert("No se pudo cargar el HTML para editar. Código: " + res.status);
+
+  const text = await res.text();
+  document.getElementById("editor").value = text;
+  preview();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function deleteBySlug(slug){
+  document.getElementById("slug").value = slug;
+  await deleteCurrent();
+}
+
+// ===== EVENTS =====
+document.getElementById("fileInput").addEventListener("change", () => {
+  const f = document.getElementById("fileInput").files?.[0];
+  if(f) setBadge("fileStatus","Archivo", f.name + " (cargando...)");
+  loadFile(false);
+});
+
+sb.auth.onAuthStateChange(async () => {
+  await refreshAuth();
+});
+
+(async function init(){
+  setBadge("fileStatus","Archivo","ninguno");
+  setBadge("editStatus","Modo","nuevo");
+  await refreshAuth();
+})();
+</script>
+
+</body>
+</html>
